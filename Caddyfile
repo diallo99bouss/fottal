@@ -1,0 +1,18 @@
+# Caddy : certificat HTTPS automatique (Let's Encrypt) et redirection vers l'application
+# DOMAINE et EMAIL_SSL viennent du fichier .env (voir docker-compose.prod.yml)
+{
+	email {$EMAIL_SSL}
+}
+
+{$DOMAINE} {
+	encode gzip zstd
+	reverse_proxy app:3000
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}

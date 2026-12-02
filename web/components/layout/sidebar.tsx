@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@/components/providers/auth-provider";
-import { navigationPour } from "@/config/navigation";
+import { accueilPour, navigationPour } from "@/config/navigation";
 import { cn } from "@/lib/utils";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setSidebarOpen } from "@/store/slices/sidebar-slice";
@@ -12,18 +12,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-function isRouteActive(pathname: string, href: string): boolean {
-  if (href === "/") return pathname === "/";
-  return pathname === href || pathname.startsWith(href + "/");
+const correspond = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/");
+
+// Active si l'URL correspond et qu'aucune autre entrée du menu ne correspond plus précisément
+// (ex. /super/demandes active « Demandes d'accès » et non « Associations »)
+function isRouteActive(pathname: string, href: string, toutes: string[]): boolean {
+  return correspond(pathname, href) && !toutes.some((h) => h.length > href.length && correspond(pathname, h));
 }
 
 interface NavLinkProps {
   item: NavItem;
   collapsed: boolean;
   onNavigate: () => void;
+  toutes: string[]; // toutes les adresses du menu
 }
 
-function NavLink({ item, collapsed, onNavigate }: NavLinkProps) {
+function NavLink({ item, collapsed, onNavigate, toutes }: NavLinkProps) {
   const pathname = usePathname();
   const children = item.children ?? [];
   const hasChildren = children.length > 0;
@@ -32,7 +36,7 @@ function NavLink({ item, collapsed, onNavigate }: NavLinkProps) {
   const [manualOpen, setManualOpen] = useState<boolean | null>(null);
   const open = manualOpen ?? childActive;
   const Icon = item.icon;
-  const active = hasChildren ? childActive : isRouteActive(pathname, item.href);
+  const active = hasChildren ? childActive : isRouteActive(pathname, item.href, toutes);
 
   const itemClass = cn(
     "flex w-full items-center gap-3 rounded-md px-3 py-[7px] text-left text-[13px] font-medium transition-colors duration-150",
@@ -124,6 +128,7 @@ export function Sidebar() {
   // Menu selon le rôle (association ou super-admin)
   const { user } = useAuth();
   const navigation = navigationPour(user?.role);
+  const toutes = navigation.flatMap((g) => g.items.map((i) => i.href));
   // Only has a visible effect below lg, where the sidebar is an overlay drawer
   const closeMobile = () => dispatch(setSidebarOpen(false));
 
@@ -153,14 +158,14 @@ export function Sidebar() {
           )}
         >
           {!isCollapsed && (
-            <Link href="/" aria-label="Tableau de bord" onClick={closeMobile}>
+            <Link href={accueilPour(user?.role)} aria-label="Accueil" onClick={closeMobile}>
               <LogoMark />
             </Link>
           )}
           {isCollapsed && (
             <Link
-              href="/"
-              aria-label="Tableau de bord"
+              href={accueilPour(user?.role)}
+              aria-label="Accueil"
               className="mx-auto"
               onClick={closeMobile}
             >
@@ -193,6 +198,7 @@ export function Sidebar() {
                       item={item}
                       collapsed={isCollapsed}
                       onNavigate={closeMobile}
+                      toutes={toutes}
                     />
                   ))}
                 </div>

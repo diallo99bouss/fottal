@@ -13,7 +13,7 @@ let server, base;
 
 before(async () => {
   // Repart d'une base vide puis applique les migrations Prisma
-  await prisma.$executeRawUnsafe('DROP TABLE IF EXISTS remises, aides, cotisations, reunions, membres, bolondhas, utilisateurs, associations, _prisma_migrations CASCADE');
+  await prisma.$executeRawUnsafe('DROP TABLE IF EXISTS demandes_acces, remises, aides, cotisations, reunions, membres, bolondhas, utilisateurs, associations, _prisma_migrations CASCADE');
   const dossier = path.join(__dirname, '..', 'prisma', 'migrations');
   for (const m of fs.readdirSync(dossier).filter((d) => fs.statSync(path.join(dossier, d)).isDirectory()).sort()) {
     const sql = fs.readFileSync(path.join(dossier, m, 'migration.sql'), 'utf8');
@@ -459,4 +459,31 @@ test('coordonnées des comptes : téléphone, adresse, ville', async () => {
   assert.strictEqual(g3.adresse, '2 avenue Foch');
   assert.strictEqual(g3.ville, 'Paris');
   await admin('DELETE', '/utilisateurs/' + c.body.id);
+});
+
+test("demandes d'accès : formulaire public et traitement par le super-admin", async () => {
+  const sup = await login('super@test.fr');
+  const admin = await login('admin@test.fr');
+  const envoyer = (body) =>
+    fetch(base + '/demandes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+  // Sans connexion
+  const ok = await envoyer({ association_nom: 'Asso E', nom: 'Fatou', telephone: '0600000000', ville: 'Dakar', nombre_membres: 40, message: 'Bonjour' });
+  assert.strictEqual(ok.status, 201);
+  assert.strictEqual((await envoyer({ association_nom: 'Asso E', nom: 'Fatou' })).status, 400); // téléphone manquant
+  assert.strictEqual((await envoyer({ association_nom: 'X', nom: 'X', telephone: '1', email: 'pas-un-email' })).status, 400);
+  // Robot (champ piège rempli) : réponse normale mais rien d'enregistré
+  assert.strictEqual((await envoyer({ association_nom: 'Spam', nom: 'Bot', telephone: '1', site_web: 'http://spam' })).status, 201);
+
+  // Seul le super-admin consulte les demandes
+  assert.strictEqual((await admin('GET', '/superadmin/demandes')).status, 403);
+  const liste = (await sup('GET', '/superadmin/demandes')).body;
+  assert.ok(liste.some((d) => d.association_nom === 'Asso E' && d.statut === 'nouvelle' && d.nombre_membres === 40));
+  assert.ok(!liste.some((d) => d.association_nom === 'Spam'));
+
+  const d = liste.find((x) => x.association_nom === 'Asso E');
+  assert.strictEqual((await sup('PUT', '/superadmin/demandes/' + d.id, { statut: 'traitee' })).body.statut, 'traitee');
+  assert.strictEqual((await sup('PUT', '/superadmin/demandes/' + d.id, { statut: 'autre' })).status, 400);
+  assert.strictEqual((await sup('DELETE', '/superadmin/demandes/' + d.id)).status, 200);
+  assert.strictEqual((await sup('DELETE', '/superadmin/demandes/' + d.id)).status, 404);
 });

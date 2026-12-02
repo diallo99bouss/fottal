@@ -10,3 +10,6 @@ web/out/
 next-env.d.ts
 
 /src/generated/prisma
+
+# Sauvegardes de la base (VPS)
+sauvegardes/

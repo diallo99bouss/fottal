@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { TableauView } from "./tableau-view";
+import { TableauView } from "./view";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
