@@ -1,0 +1,57 @@
+# Production sur un VPS : application + PostgreSQL + Caddy (HTTPS automatique)
+#   docker compose -f docker-compose.prod.yml up -d --build
+# Les variables (${...}) viennent du fichier .env à côté de ce fichier (voir .env.production.example).
+# Guide complet : docs/DEPLOIEMENT-VPS.md
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fottal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      POSTGRES_DB: fottal
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Pas de port publié : la base n'est joignable que par l'application
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fottal -d fottal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://fottal:${POSTGRES_PASSWORD}@db:5432/fottal
+      DATABASE_SSL: "false"
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant dans .env}
+      NODE_ENV: production
+      PORT: "3000"
+      # Derrière Caddy : vraie adresse IP des visiteurs (limite anti-abus du formulaire)
+      TRUST_PROXY: "1"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAINE: ${DOMAINE:?DOMAINE manquant dans .env}
+      EMAIL_SSL: ${EMAIL_SSL:?EMAIL_SSL manquant dans .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

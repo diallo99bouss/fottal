@@ -5,10 +5,14 @@ const cookieParser = require('cookie-parser');
 const { authentifie, association, role } = require('./middleware/auth');
 
 const app = express();
+// Derrière un proxy HTTPS (Caddy sur le VPS) : req.ip = vraie adresse du visiteur
+if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY) || 1);
 app.use(express.json({ limit: '200kb' }));
 app.use(cookieParser());
 
 app.use('/api/auth', require('./routes/auth'));
+// Formulaire « Demander un accès » de la page commerciale (public, sans connexion)
+app.use('/api/demandes', require('./routes/demandes'));
 
 // Données d'une association : réservées à ses comptes (admin et agent), filtrées sur req.asso
 const asso = [authentifie, association];

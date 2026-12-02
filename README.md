@@ -23,6 +23,7 @@ Technologies : **Node.js (Express)**, **PostgreSQL** via l'ORM **Prisma 7**, int
 - Réunions : date conseillée selon la fréquence de l'association ; encaissement à montant libre (un versement règle d'abord les retards les plus anciens).
 - Bilan de réunion : aides (maladie, décès…), restant confié à une ou plusieurs personnes.
 - Lois et règles : rédigées par le président de chaque association.
+- Page commerciale publique avec formulaire « Demander un accès » (demandes traitées dans l'espace super-admin).
 
 ## Installation
 
@@ -132,4 +133,18 @@ DATABASE_URL=postgresql://association:association@localhost:5433/association_tes
 
 ## Mise en ligne
 
-L'application peut être hébergée sur Render, Railway ou un VPS avec une base PostgreSQL. Définissez les variables `DATABASE_URL`, `DATABASE_SSL=true` si l'hébergeur l'exige, `JWT_SECRET` et `NODE_ENV=production`, puis lancez `npm run db:init` une fois.
+Déploiement sur un VPS avec Docker (application, PostgreSQL et HTTPS automatique) : voir **[docs/DEPLOIEMENT-VPS.md](docs/DEPLOIEMENT-VPS.md)**.
+
+```bash
+cp .env.production.example .env   # puis remplir DOMAINE, EMAIL_SSL, POSTGRES_PASSWORD, JWT_SECRET
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+## Pages
+
+| Adresse | Contenu |
+|---|---|
+| `/` | page commerciale publique, avec le formulaire « Demander un accès » |
+| `/connexion` | connexion |
+| `/tableau` | tableau de bord d'une association |
+| `/super` | espace super-admin : associations et demandes d'accès |

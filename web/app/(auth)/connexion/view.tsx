@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { LogoComplet } from "@/components/ui/logo";
+import { accueilPour } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { errMsg } from "@/lib/api";
 import { AlertCircle } from "lucide-react";
@@ -21,7 +22,7 @@ export function ConnexionView() {
 
   // Déjà connecté : direction le tableau de bord
   useEffect(() => {
-    if (user) router.replace("/");
+    if (user) router.replace(accueilPour(user.role));
   }, [user, router]);
 
   async function onSubmit(e: React.FormEvent) {

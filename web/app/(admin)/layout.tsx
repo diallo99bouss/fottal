@@ -19,7 +19,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   useEffect(() => {
     if (user === null) router.replace("/connexion");
-    else if (mauvaisEspace) router.replace(isSuperAdmin ? "/super" : "/");
+    else if (mauvaisEspace) router.replace(isSuperAdmin ? "/super" : "/tableau");
   }, [user, mauvaisEspace, isSuperAdmin, router]);
 
   if (!user || mauvaisEspace) {

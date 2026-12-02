@@ -1,12 +1,14 @@
 "use client";
 
-import { libellesRoutes } from "@/config/navigation";
+import { useAuth } from "@/components/providers/auth-provider";
+import { accueilPour, libellesRoutes } from "@/config/navigation";
 import { ChevronRight, Home } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export function Breadcrumb() {
   const pathname = usePathname();
+  const { user } = useAuth();
   const segments = pathname.split("/").filter(Boolean);
 
   if (segments.length === 0) return null;
@@ -20,7 +22,7 @@ export function Breadcrumb() {
   return (
     <nav aria-label="Fil d'Ariane" className="flex items-center gap-1 text-sm text-muted-foreground">
       <Link
-        href="/"
+        href={accueilPour(user?.role)}
         aria-label="Tableau de bord"
         className="flex items-center gap-1 transition-colors hover:text-foreground"
       >

@@ -5,6 +5,9 @@
 //   GET  /associations/:id/comptes comptes de l'association
 //   POST /associations/:id/comptes ajoute un compte (admin ou agent)
 //   PUT  /comptes/:id              modifie un compte (nom, email, rôle, mot de passe)
+//   GET    /demandes               demandes d'accès reçues par la page commerciale
+//   PUT    /demandes/:id           change le statut (nouvelle / traitee)
+//   DELETE /demandes/:id           supprime une demande (spam…)
 // Le super-admin ne voit pas le détail des membres ni des cotisations d'une association.
 const express = require('express');
 const { prisma } = require('../db');
@@ -151,6 +154,37 @@ router.put('/comptes/:id', async (req, res, next) => {
     res.json(compte(u));
   } catch (e) {
     if (emailPris(e)) return res.status(409).json({ erreur: MSG_EMAIL_PRIS });
+    next(e);
+  }
+});
+
+// ---- Demandes d'accès (page commerciale) ----
+
+router.get('/demandes', async (req, res, next) => {
+  try {
+    const liste = await prisma.demandeAcces.findMany({ orderBy: [{ statut: 'asc' }, { cree_le: 'desc' }] });
+    res.json(liste);
+  } catch (e) { next(e); }
+});
+
+router.put('/demandes/:id', async (req, res, next) => {
+  try {
+    const statut = (req.body || {}).statut;
+    if (!['nouvelle', 'traitee'].includes(statut)) throw new v.ErreurValidation('Statut invalide');
+    const d = await prisma.demandeAcces.update({ where: { id: v.id(req.params.id) }, data: { statut } });
+    res.json(d);
+  } catch (e) {
+    if (e && e.code === 'P2025') return res.status(404).json({ erreur: 'Demande introuvable' });
+    next(e);
+  }
+});
+
+router.delete('/demandes/:id', async (req, res, next) => {
+  try {
+    await prisma.demandeAcces.delete({ where: { id: v.id(req.params.id) } });
+    res.json({ ok: true });
+  } catch (e) {
+    if (e && e.code === 'P2025') return res.status(404).json({ erreur: 'Demande introuvable' });
     next(e);
   }
 });

@@ -1,6 +1,7 @@
 import type { NavGroup, Role } from "@/types";
 import {
   Building2,
+  Inbox,
   CalendarDays,
   LayoutDashboard,
   MapPinned,
@@ -15,7 +16,7 @@ const navigationAssociation: NavGroup[] = [
   {
     label: "Caisse",
     items: [
-      { title: "Tableau de bord", href: "/", icon: LayoutDashboard },
+      { title: "Tableau de bord", href: "/tableau", icon: LayoutDashboard },
       { title: "Membres", href: "/membres", icon: Users },
       { title: "Réunions", href: "/reunions", icon: CalendarDays },
     ],
@@ -35,7 +36,10 @@ const navigationAssociation: NavGroup[] = [
 const navigationSuperAdmin: NavGroup[] = [
   {
     label: "Administration",
-    items: [{ title: "Associations", href: "/super", icon: Building2 }],
+    items: [
+      { title: "Associations", href: "/super", icon: Building2 },
+      { title: "Demandes d'accès", href: "/super/demandes", icon: Inbox },
+    ],
   },
 ];
 
@@ -49,6 +53,7 @@ export function navigationPour(role: Role | undefined): NavGroup[] {
 
 // Libellés du fil d'Ariane pour chaque segment d'URL
 export const libellesRoutes: Record<string, string> = {
+  tableau: "Tableau de bord",
   membres: "Membres",
   reunions: "Réunions",
   bolondhas: "Bolondhas",
@@ -56,9 +61,13 @@ export const libellesRoutes: Record<string, string> = {
   comptes: "Comptes",
   reglages: "Réglages",
   super: "Associations",
+  demandes: "Demandes d'accès",
   association: "Association",
   fiche: "Fiche",
 };
+
+// Page d'accueil après connexion (la page « / » est la page commerciale publique)
+export const accueilPour = (role: Role | undefined) => (role === "superadmin" ? "/super" : "/tableau");
 
 export const LIBELLES_ROLES: Record<Role, string> = {
   superadmin: "Super-admin",

@@ -199,3 +199,17 @@ export interface Tableau {
   prochaine_reunion: Reunion | null;
   date_conseillee: string | null;
 }
+
+// Demande d'accès reçue par la page commerciale (espace super-admin)
+export interface DemandeAcces {
+  id: number;
+  association_nom: string;
+  nom: string;
+  telephone: string;
+  email: string | null;
+  ville: string | null;
+  nombre_membres: number | null;
+  message: string | null;
+  statut: "nouvelle" | "traitee";
+  cree_le: string;
+}

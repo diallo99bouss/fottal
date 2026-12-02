@@ -176,3 +176,22 @@ model Remise {
   @@index([membre_id], map: "idx_remises_membre")
   @@map("remises")
 }
+
+/// Demande d'accès envoyée depuis la page commerciale (formulaire public).
+/// Le super-admin la traite : il crée l'association, puis marque la demande comme traitée.
+/// Contrainte CHECK en base : statut IN ('nouvelle', 'traitee')
+model DemandeAcces {
+  id              Int      @id @default(autoincrement())
+  association_nom String
+  nom             String
+  telephone       String
+  email           String?
+  ville           String?
+  nombre_membres  Int?
+  message         String?
+  statut          String   @default("nouvelle")
+  cree_le         DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([statut, cree_le], map: "idx_demandes_statut")
+  @@map("demandes_acces")
+}
