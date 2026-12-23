@@ -127,8 +127,19 @@ export interface LigneHistorique {
   mode: string | null;
 }
 
+// Versement fait en dehors d'une réunion (virement, espèces remises entre deux réunions…)
+export interface VersementHorsReunion {
+  id: number;
+  montant: number;
+  mode: string;
+  paye_le: string;
+  commentaire: string | null;
+  enregistre_par: string | null;
+}
+
 export interface MembreDetail extends Membre {
   historique: LigneHistorique[];
+  versements_hors_reunion: VersementHorsReunion[];
 }
 
 export interface Reunion {
@@ -212,4 +223,45 @@ export interface DemandeAcces {
   message: string | null;
   statut: "nouvelle" | "traitee";
   cree_le: string;
+}
+
+// Rapport financier annuel (GET /api/rapports/annuel)
+export interface RapportAnnuel {
+  annee: number;
+  annees: number[];
+  totaux: {
+    reunions: number;
+    encaisse: number;
+    aides: number;
+    restant: number;
+    confie: number;
+    hors_reunion: number; // versements faits en dehors des réunions
+    reste_du_reunions: number; // cotisations de l'année encore dues
+    membres_actifs: number;
+    nouveaux_membres: number;
+    restant_du_aujourdhui: number; // toutes années confondues
+  };
+  reunions: Reunion[];
+  aides_par_type: { type: TypeAide; nombre: number; montant: number }[];
+  aides: (Aide & { reunion_date: string })[];
+  remises: (Remise & { reunion_date: string })[];
+  versements_hors_reunion: (Omit<VersementHorsReunion, "enregistre_par"> & { membre_nom: string })[];
+}
+
+// Liste de tous les versements (GET /api/cotisations)
+export interface VersementListe {
+  id: number;
+  montant: number;
+  mode: string;
+  paye_le: string;
+  commentaire: string | null;
+  membre_id: number;
+  membre_nom: string;
+  reunion: { id: number; date: string; lieu: string | null } | null; // null = hors réunion
+  enregistre_par: string | null;
+}
+
+export interface ListeCotisations {
+  versements: VersementListe[];
+  totaux: { nombre: number; total: number; en_reunion: number; hors_reunion: number };
 }

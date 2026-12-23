@@ -1,6 +1,8 @@
 "use client";
 
+import { BoutonsExport } from "@/components/caisse/boutons-export";
 import { ErrorBox, Progress } from "@/components/caisse/shared";
+import { pdfBilanReunion } from "@/lib/rapports";
 import { detailVersement, VersementButton } from "@/components/caisse/versement";
 import { BilanReunion } from "@/components/caisse/bilan-reunion";
 import { ReunionForm } from "@/components/caisse/reunion-form";
@@ -24,7 +26,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 export function FicheReunionView() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, association } = useAuth();
   const router = useRouter();
   const id = useSearchParams().get("id");
   const { data: r, error, reload } = useApi<ReunionDetail>(id ? `/reunions/${id}` : null);
@@ -59,21 +61,26 @@ export function FicheReunionView() {
         title={r ? `Réunion du ${fmtDate(r.date)}` : "Fiche réunion"}
         description={r ? `${r.lieu || "Lieu non précisé"} · cotisation ${eur(r.montant)}` : undefined}
         actions={
-          isAdmin &&
           r && (
             <>
-              <Button variant="outline" onClick={() => setEditOpen(true)}>
-                <Pencil className="h-4 w-4" />
-                Modifier
-              </Button>
-              <Button
-                variant="outline"
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                onClick={() => setDelOpen(true)}
-              >
-                <Trash2 className="h-4 w-4" />
-                Supprimer
-              </Button>
+              {/* Bilan de la réunion en PDF (admin et agent) */}
+              <BoutonsExport onPdf={() => pdfBilanReunion(r, association?.nom ?? null)} />
+              {isAdmin && (
+                <>
+                  <Button variant="outline" onClick={() => setEditOpen(true)}>
+                    <Pencil className="h-4 w-4" />
+                    Modifier
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                    onClick={() => setDelOpen(true)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Supprimer
+                  </Button>
+                </>
+              )}
             </>
           )
         }

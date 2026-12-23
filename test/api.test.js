@@ -487,3 +487,129 @@ test("demandes d'accès : formulaire public et traitement par le super-admin", a
   assert.strictEqual((await sup('DELETE', '/superadmin/demandes/' + d.id)).status, 200);
   assert.strictEqual((await sup('DELETE', '/superadmin/demandes/' + d.id)).status, 404);
 });
+
+test('rapport financier annuel', async () => {
+  const admin = await login('admin@test.fr');
+  const agent = await login('agent@test.fr');
+
+  // Une année isolée des autres tests : 2019
+  const m = (await admin('POST', '/membres', { prenom: 'Rapport', nom: 'Annuel', date_adhesion: '2019-01-01' })).body;
+  const r1 = (await admin('POST', '/reunions', { date: '2019-02-10' })).body;
+  const r2 = (await admin('POST', '/reunions', { date: '2019-04-10' })).body;
+  await agent('POST', `/reunions/${r1.id}/cotisations`, { membre_id: m.id, montant: 30 });
+  await agent('POST', `/reunions/${r2.id}/cotisations`, { membre_id: m.id, montant: 50 });
+  await agent('POST', `/reunions/${r2.id}/aides`, { type: 'maladie', membre_id: m.id, montant: 20 });
+  await agent('POST', `/reunions/${r2.id}/remises`, { membre_id: m.id, montant: 30 });
+
+  const rap = await agent('GET', '/rapports/annuel?annee=2019');
+  assert.strictEqual(rap.status, 200);
+  assert.strictEqual(rap.body.annee, 2019);
+  assert.ok(rap.body.annees.includes(2019));
+  assert.strictEqual(rap.body.totaux.reunions, 2);
+  assert.strictEqual(rap.body.totaux.encaisse, 80);
+  assert.strictEqual(rap.body.totaux.aides, 20);
+  assert.strictEqual(rap.body.totaux.restant, 60);
+  assert.strictEqual(rap.body.totaux.confie, 30);
+  assert.deepStrictEqual(rap.body.reunions.map((r) => r.date), ['2019-02-10', '2019-04-10']); // ordre chronologique
+  assert.strictEqual(rap.body.aides_par_type[0].type, 'maladie');
+  assert.strictEqual(rap.body.aides_par_type[0].montant, 20);
+  assert.strictEqual(rap.body.aides[0].reunion_date, '2019-04-10');
+  assert.strictEqual(rap.body.remises[0].montant, 30);
+
+  // Une autre association ne voit rien de cette année-là
+  const sup = await login('super@test.fr');
+  await sup('POST', '/superadmin/associations', { nom: 'Association F', admin: { nom: 'Président F', email: 'president.f@test.fr', motDePasse: 'secret123' } });
+  const presF = await login('president.f@test.fr');
+  const rapF = (await presF('GET', '/rapports/annuel?annee=2019')).body;
+  assert.strictEqual(rapF.totaux.reunions, 0);
+  assert.strictEqual(rapF.totaux.encaisse, 0);
+  assert.deepStrictEqual(rapF.annees, []);
+  assert.strictEqual((await sup('GET', '/rapports/annuel')).status, 403); // le super-admin n'a pas de données d'association
+});
+
+test('versements hors réunion : comptés dans le solde, pas dans les bilans', async () => {
+  const admin = await login('admin@test.fr');
+  const agent = await login('agent@test.fr');
+
+  // Année isolée : 2018. Deux réunions passées, 60 € attendus
+  const m = (await admin('POST', '/membres', { prenom: 'Hors', nom: 'Réunion', date_adhesion: '2018-01-01' })).body;
+  const avant = (await admin('GET', '/membres/' + m.id)).body; // inclut les réunions des autres tests après 2018
+  const r1 = (await admin('POST', '/reunions', { date: '2018-02-01' })).body;
+  const r2 = (await admin('POST', '/reunions', { date: '2018-04-01' })).body;
+
+  // Virement de 45 € le 10 mars, entre les deux réunions
+  const v1 = await agent('POST', `/membres/${m.id}/versements`, { montant: 45, mode: 'virement', date: '2018-03-10', commentaire: 'Virement Wave' });
+  assert.strictEqual(v1.status, 201);
+  assert.strictEqual(v1.body.reunion_id, null);
+  assert.strictEqual((await agent('POST', `/membres/${m.id}/versements`, { montant: 0 })).status, 400);
+  assert.strictEqual((await agent('POST', `/membres/${m.id}/versements`, { montant: 10, date: '2999-01-01' })).status, 400);
+
+  // Solde : les 45 € règlent la 1re réunion (30) puis 15 € de la 2e (du plus ancien au plus récent)
+  let fiche = (await admin('GET', '/membres/' + m.id)).body;
+  assert.strictEqual(fiche.total_paye, 45);
+  assert.strictEqual(fiche.total_attendu, avant.total_attendu + 60);
+  assert.strictEqual(fiche.historique.find((h) => h.id === r1.id).couvert, 30);
+  assert.strictEqual(fiche.historique.find((h) => h.id === r2.id).couvert, 15);
+  assert.strictEqual(fiche.versements_hors_reunion.length, 1);
+  assert.strictEqual(fiche.versements_hors_reunion[0].commentaire, 'Virement Wave');
+  assert.strictEqual(fiche.versements_hors_reunion[0].enregistre_par, 'Agent');
+
+  // Pas dans la caisse des réunions
+  assert.strictEqual((await admin('GET', '/reunions/' + r1.id)).body.encaisse, 0);
+  assert.strictEqual((await admin('GET', '/reunions/' + r2.id)).body.encaisse, 0);
+  // Mais dans le rapport annuel, à part
+  const rap = (await admin('GET', '/rapports/annuel?annee=2018')).body;
+  assert.strictEqual(rap.totaux.hors_reunion, 45);
+  assert.strictEqual(rap.totaux.encaisse, 0);
+  assert.strictEqual(rap.versements_hors_reunion[0].membre_nom, 'Hors Réunion');
+
+  // Modifier (sans perdre la date ni le mode), puis supprimer
+  const maj = await agent('PUT', `/membres/${m.id}/versements/${v1.body.id}`, { montant: 60 });
+  assert.strictEqual(maj.body.montant, 60);
+  assert.strictEqual(maj.body.mode, 'virement');
+  assert.strictEqual(String(maj.body.paye_le).slice(0, 10), '2018-03-10');
+  fiche = (await admin('GET', '/membres/' + m.id)).body;
+  assert.strictEqual(fiche.historique.find((h) => h.id === r2.id).couvert, 30);
+
+  // Un versement de réunion ne se modifie pas par cette route ; une autre association n'y a pas accès
+  await agent('POST', `/reunions/${r1.id}/cotisations`, { membre_id: m.id, montant: 5 });
+  const deReunion = (await admin('GET', '/membres/' + m.id)).body.historique.find((h) => h.id === r1.id).cotisation_id;
+  assert.strictEqual((await agent('DELETE', `/membres/${m.id}/versements/${deReunion}`)).status, 404);
+  const presF = await login('president.f@test.fr');
+  assert.strictEqual((await presF('POST', `/membres/${m.id}/versements`, { montant: 10 })).status, 404);
+  assert.strictEqual((await presF('DELETE', `/membres/${m.id}/versements/${v1.body.id}`)).status, 404);
+
+  assert.strictEqual((await agent('DELETE', `/membres/${m.id}/versements/${v1.body.id}`)).status, 200);
+  assert.strictEqual((await agent('DELETE', `/membres/${m.id}/versements/${v1.body.id}`)).status, 404);
+});
+
+test('liste des cotisations : filtres, totaux et étanchéité', async () => {
+  const admin = await login('admin@test.fr');
+  const agent = await login('agent@test.fr');
+
+  const m = (await admin('POST', '/membres', { prenom: 'Liste', nom: 'Cotis', date_adhesion: '2017-01-01' })).body;
+  const r = (await admin('POST', '/reunions', { date: '2017-03-01', lieu: 'Salle A' })).body;
+  await agent('POST', `/reunions/${r.id}/cotisations`, { membre_id: m.id, montant: 30 });
+  await agent('POST', `/membres/${m.id}/versements`, { montant: 20, date: '2017-05-15', commentaire: 'Virement' });
+
+  const tout = (await agent('GET', `/cotisations?membre=${m.id}`)).body;
+  assert.strictEqual(tout.totaux.nombre, 2);
+  assert.strictEqual(tout.totaux.total, 50);
+  assert.strictEqual(tout.totaux.en_reunion, 30);
+  assert.strictEqual(tout.totaux.hors_reunion, 20);
+  assert.strictEqual(tout.versements[0].membre_nom, 'Liste Cotis');
+  const enReunion = tout.versements.find((x) => x.reunion);
+  assert.strictEqual(enReunion.reunion.lieu, 'Salle A');
+  assert.strictEqual(enReunion.enregistre_par, 'Agent');
+
+  // Filtres
+  assert.strictEqual((await agent('GET', `/cotisations?membre=${m.id}&type=hors_reunion`)).body.totaux.total, 20);
+  assert.strictEqual((await agent('GET', `/cotisations?membre=${m.id}&type=reunion`)).body.totaux.total, 30);
+  assert.strictEqual((await agent('GET', `/cotisations?membre=${m.id}&du=2017-05-15&au=2017-05-15`)).body.totaux.nombre, 1);
+  assert.strictEqual((await agent('GET', '/cotisations?du=pas-une-date')).status, 400);
+
+  // Une autre association ne voit pas ces versements
+  const presF = await login('president.f@test.fr');
+  const deF = (await presF('GET', `/cotisations?membre=${m.id}`)).body;
+  assert.strictEqual(deF.totaux.nombre, 0);
+});

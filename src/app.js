@@ -21,6 +21,8 @@ app.use('/api/reunions', asso, require('./routes/reunions'));
 app.use('/api/tableau', asso, require('./routes/tableau'));
 app.use('/api/bolondhas', asso, require('./routes/bolondhas'));
 app.use('/api/association', asso, require('./routes/association'));
+app.use('/api/rapports', asso, require('./routes/rapports'));
+app.use('/api/cotisations', asso, require('./routes/cotisations'));
 app.use('/api/utilisateurs', asso, role('admin'), require('./routes/utilisateurs'));
 
 // Administration de l'application (toutes les associations)

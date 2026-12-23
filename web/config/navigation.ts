@@ -3,12 +3,14 @@ import {
   Building2,
   Inbox,
   CalendarDays,
+  FileBarChart,
   LayoutDashboard,
   MapPinned,
   Scale,
   Settings,
   UserCog,
   Users,
+  Wallet,
 } from "lucide-react";
 
 // Menu des comptes d'une association (président = admin, gérant = agent)
@@ -19,6 +21,8 @@ const navigationAssociation: NavGroup[] = [
       { title: "Tableau de bord", href: "/tableau", icon: LayoutDashboard },
       { title: "Membres", href: "/membres", icon: Users },
       { title: "Réunions", href: "/reunions", icon: CalendarDays },
+      { title: "Cotisations", href: "/cotisations", icon: Wallet },
+      { title: "Rapports", href: "/rapports", icon: FileBarChart },
     ],
   },
   {
@@ -58,6 +62,8 @@ export const libellesRoutes: Record<string, string> = {
   reunions: "Réunions",
   bolondhas: "Bolondhas",
   reglement: "Lois et règles",
+  rapports: "Rapports",
+  cotisations: "Cotisations",
   comptes: "Comptes",
   reglages: "Réglages",
   super: "Associations",

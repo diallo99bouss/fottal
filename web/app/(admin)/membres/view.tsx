@@ -1,6 +1,8 @@
 "use client";
 
+import { BoutonsExport } from "@/components/caisse/boutons-export";
 import { ErrorBox, estAJour, SituationBadge } from "@/components/caisse/shared";
+import { csvSituationMembres, pdfSituationMembres } from "@/lib/rapports";
 import { MembreForm } from "@/components/caisse/membre-form";
 import { RowActions } from "@/components/caisse/row-actions";
 import { ConfirmModal } from "@/components/ui/modal";
@@ -25,7 +27,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export function MembresView() {
-  const { isAdmin } = useAuth();
+  const { isAdmin, association } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const qUrl = params.get("q") ?? "";
@@ -94,6 +96,16 @@ export function MembresView() {
     }
   }
 
+  // Filtres en cours, repris dans le sous-titre du PDF
+  const descriptionFiltres = [
+    bolondhaFiltre && `bolondha ${bolondhas?.find((b) => String(b.id) === bolondhaFiltre)?.nom ?? ""}`,
+    situation === "a-jour" && "à jour seulement",
+    situation === "retard" && "pas à jour seulement",
+    recherche && `recherche « ${recherche} »`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -104,12 +116,20 @@ export function MembresView() {
             : "Chargement…"
         }
         actions={
-          isAdmin && (
-            <Button onClick={() => setFormOpen(true)}>
-              <UserPlus className="h-4 w-4" />
-              Nouveau membre
-            </Button>
-          )
+          <>
+            {/* Export de la liste affichée (avec les filtres en cours) */}
+            <BoutonsExport
+              disabled={!affiches || affiches.length === 0}
+              onPdf={() => affiches && pdfSituationMembres(affiches, association?.nom ?? null, descriptionFiltres)}
+              onCsv={() => affiches && csvSituationMembres(affiches, association?.nom ?? null)}
+            />
+            {isAdmin && (
+              <Button onClick={() => setFormOpen(true)}>
+                <UserPlus className="h-4 w-4" />
+                Nouveau membre
+              </Button>
+            )}
+          </>
         }
       />
 
