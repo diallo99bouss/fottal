@@ -163,7 +163,7 @@ export function VitrineView() {
         {/* Présentation */}
         <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:py-24">
           <div className="space-y-6 animate-fade-in-up">
-            <p className="inline-flex rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-semibold text-primary">
+            <p className="inline-flex rounded-full bg-vif px-3 py-1 text-xs font-semibold text-vif-foreground">
               Pour les associations, tontines et caisses solidaires
             </p>
             <h1 className="text-4xl font-extrabold leading-tight tracking-tight md:text-5xl">
@@ -338,7 +338,7 @@ function ApercuBilan() {
   ];
   return (
     <div aria-hidden="true" className="relative animate-fade-in">
-      <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-primary/15 to-[#7dc142]/15 blur-2xl" />
+      <div className="absolute -inset-4 -z-10 rounded-3xl bg-gradient-to-br from-primary/15 to-vif/40 blur-2xl" />
       <Card className="overflow-hidden shadow-modal">
         <div className="flex items-center justify-between border-b border-border px-5 py-4">
           <div>

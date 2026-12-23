@@ -23,7 +23,7 @@ export function LogoMark({ className, showWordmark = true, size = "md" }: LogoMa
       {showWordmark && (
         <p
           className={cn(
-            "min-w-0 truncate font-extrabold leading-none tracking-[0.12em] text-[#1A7F52] dark:text-[#4CC38A]",
+            "min-w-0 truncate font-extrabold leading-none tracking-[0.12em] text-primary",
             lg ? "text-2xl" : "text-xl",
           )}
         >
