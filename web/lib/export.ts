@@ -6,8 +6,8 @@ import type { jsPDF } from "jspdf";
 import type { UserOptions } from "jspdf-autotable";
 import { eur } from "./format";
 
-const VERT: [number, number, number] = [10, 69, 51]; // #0A4533, vert profond FOTTAL
-const CITRON_PALE: [number, number, number] = [242, 251, 222]; // #C8F366 très éclairci (lignes de total)
+const VERT: [number, number, number] = [26, 127, 82]; // #1A7F52, vert FOTTAL
+const VERT_PALE: [number, number, number] = [236, 248, 241]; // lignes de total
 const GRIS: [number, number, number] = [107, 114, 128];
 
 // Les polices standard du PDF ne connaissent pas certains caractères produits par le
@@ -109,8 +109,8 @@ export async function nouveauPdf({
         theme: "striped",
         styles: { font: "helvetica", fontSize: 9, cellPadding: 2, textColor: [17, 24, 39] },
         headStyles: { fillColor: VERT, textColor: [255, 255, 255], fontStyle: "bold" },
-        footStyles: { fillColor: CITRON_PALE, textColor: VERT, fontStyle: "bold" },
-        alternateRowStyles: { fillColor: [247, 246, 245] }, // #F7F6F5, blanc cassé
+        footStyles: { fillColor: VERT_PALE, textColor: [17, 24, 39], fontStyle: "bold" },
+        alternateRowStyles: { fillColor: [249, 250, 251] },
         ...options,
       });
       api.y = ((doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable?.finalY ?? api.y) + 8;

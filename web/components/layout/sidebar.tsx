@@ -39,16 +39,16 @@ function NavLink({ item, collapsed, onNavigate, toutes }: NavLinkProps) {
   const active = hasChildren ? childActive : isRouteActive(pathname, item.href, toutes);
 
   const itemClass = cn(
-    "flex w-full items-center gap-3 rounded-md px-3 py-[7px] text-left text-[13px] font-medium transition-colors duration-150",
+    "flex w-full items-center gap-3 rounded-md px-3 py-[7px] text-left text-[13px] font-medium transition-colors duration-150 focus-visible:outline-offset-[-2px]",
     active
-      ? "bg-vif text-vif-foreground font-semibold dark:bg-vif/15 dark:text-vif"
+      ? "bg-primary/10 text-primary font-semibold"
       : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-foreground",
     collapsed && "justify-center px-2",
   );
 
   const content = (
     <>
-      {Icon && <Icon className={cn("h-[16px] w-[16px] shrink-0", active && "text-vif-foreground dark:text-vif")} />}
+      {Icon && <Icon className={cn("h-[16px] w-[16px] shrink-0", active && "text-primary")} />}
       {!collapsed && (
         <>
           <span className="flex-1 truncate">{item.title}</span>

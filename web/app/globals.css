@@ -4,17 +4,17 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  /* Palette FOTTAL : vert profond #0A4533 (principale), blanc cassé #F7F6F5 (fond), citron #C8F366 (accent).
-     En mode sombre, le citron devient la couleur principale (voir --primary) */
+  /* Palette FOTTAL : vert #1A7F52 (principale, celui du logo), blanc cassé #F7F6F5 (fond), citron #C8F366 (accent).
+     Plus claire en mode sombre (voir --primary) */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
-  --color-primary-50: #eef5f2;
-  --color-primary-100: #d3e6de;
-  --color-primary-200: #a7cdbd;
-  --color-primary-500: #0a4533;
+  --color-primary-50: #ecf8f1;
+  --color-primary-100: #d0eedd;
+  --color-primary-200: #a3dcbd;
+  --color-primary-500: #1a7f52;
   --color-primary-600: var(--primary-hover);
-  --color-primary-700: #08372a;
-  --color-primary-900: #052219;
+  --color-primary-700: #115636;
+  --color-primary-900: #0a3321;
 
   /* Accent « vif » (citron) et texte à poser dessus */
   --color-vif: var(--vif);
@@ -79,12 +79,12 @@
   --card-foreground: #10231c;
   --border: #e4e2dd;
   --input: #dedcd6;
-  --primary: #0a4533;
+  --primary: #1a7f52;
   --primary-foreground: #ffffff;
-  --primary-hover: #0f5a43;
+  --primary-hover: #156a44;
   --vif: #c8f366;
-  --vif-foreground: #0a4533;
-  --ring: #0a4533;
+  --vif-foreground: #115636;
+  --ring: #1a7f52;
   --accent: #efeeeb;
   --accent-foreground: #10231c;
   --destructive: #ef4444;
@@ -94,8 +94,8 @@
   --info: #3b82f6;
 
   /* Chart palette (500 shades read well on white) */
-  --chart-1: #0a4533;
-  --chart-2: #c8f366;
+  --chart-1: #1a7f52;
+  --chart-2: #7dc142;
   --chart-3: #10b981;
   --chart-4: #f59e0b;
   --chart-5: #ec4899;
@@ -110,22 +110,22 @@
 }
 
 .dark {
-  --background: #061a13;
-  --foreground: #eef3f0;
-  --muted: #0f3327;
-  --muted-foreground: #9db5ab;
-  --card: #0b2a1f;
-  --card-foreground: #eef3f0;
-  --border: #1c4636;
-  --input: #1c4636;
-  --primary: #c8f366;
-  --primary-foreground: #0a4533;
-  --primary-hover: #b8e64f;
+  --background: #0f172a;
+  --foreground: #f1f5f9;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --card: #1e293b;
+  --card-foreground: #f1f5f9;
+  --border: #334155;
+  --input: #334155;
+  --primary: #23935f;
+  --primary-foreground: #ffffff;
+  --primary-hover: #1f8355;
   --vif: #c8f366;
-  --vif-foreground: #0a4533;
-  --ring: #c8f366;
-  --accent: #0f3327;
-  --accent-foreground: #eef3f0;
+  --vif-foreground: #115636;
+  --ring: #4cc38a;
+  --accent: #1e293b;
+  --accent-foreground: #f1f5f9;
   --destructive: #f87171;
   --success: #34d399;
   --brand: #e85002;
@@ -133,8 +133,8 @@
   --info: #60a5fa;
 
   /* Lighter 400 shades keep contrast on the dark card background */
-  --chart-1: #c8f366;
-  --chart-2: #5fb38e;
+  --chart-1: #4cc38a;
+  --chart-2: #a78bfa;
   --chart-3: #34d399;
   --chart-4: #fbbf24;
   --chart-5: #f472b6;
@@ -142,10 +142,10 @@
   --chart-7: #60a5fa;
   --chart-muted: #64748b;
 
-  --sidebar: #0b2a1f;
-  --sidebar-foreground: #c9d8d1;
-  --sidebar-accent: #133b2e;
-  --sidebar-border: #1c4636;
+  --sidebar: #1e293b;
+  --sidebar-foreground: #cbd5e1;
+  --sidebar-accent: #334155;
+  --sidebar-border: #334155;
 }
 
 @keyframes fade-in {
@@ -280,7 +280,7 @@ body {
 
 /* Gradient backgrounds */
 .gradient-primary {
-  background: linear-gradient(135deg, #0a4533 0%, #c8f366 100%);
+  background: linear-gradient(135deg, #1a7f52 0%, #7dc142 100%);
 }
 .gradient-success {
   background: linear-gradient(135deg, #10b981 0%, #059669 100%);
