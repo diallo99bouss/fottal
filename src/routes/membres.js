@@ -4,6 +4,7 @@ const v = require('../validation');
 const s = require('../serialize');
 const { role } = require('../middleware/auth');
 const { couverture } = require('../couverture');
+const versements = require('./versements');
 
 const router = express.Router();
 // Toutes les requêtes sont limitées à l'association de l'utilisateur : req.asso (middleware association)
@@ -108,9 +109,25 @@ router.get('/:id', async (req, res, next) => {
       paye_le: c ? c.paye_le : null,
       mode: c ? c.mode : null,
     }));
-    res.json({ ...s.membre(m), historique });
+    // Versements faits en dehors des réunions (virements…), du plus récent au plus ancien
+    const horsReunion = await prisma.cotisation.findMany({
+      where: { membre_id: id, reunion_id: null },
+      orderBy: { paye_le: 'desc' },
+      include: { encaisseur: { select: { nom: true } } },
+    });
+    res.json({
+      ...s.membre(m),
+      historique,
+      versements_hors_reunion: horsReunion.map(({ encaisseur, ...c }) => ({
+        ...s.cotisation(c),
+        enregistre_par: encaisseur ? encaisseur.nom : null,
+      })),
+    });
   } catch (e) { next(e); }
 });
+
+// ---- Versements hors réunion (admin et agent) ----
+router.use('/:id/versements', versements);
 
 // Ajouter (admin)
 router.post('/', role('admin'), async (req, res, next) => {

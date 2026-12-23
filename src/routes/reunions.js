@@ -263,3 +263,4 @@ router.delete('/:id/cotisations/:membreId', role('admin', 'agent'), async (req, 
 
 module.exports = router;
 module.exports.prochaineDate = prochaineDate;
+module.exports.selectReunions = selectReunions;

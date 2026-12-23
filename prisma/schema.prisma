@@ -104,17 +104,19 @@ model Reunion {
   @@map("reunions")
 }
 
-/// Un membre a payé pour une réunion. Contraintes CHECK en base :
+/// Versement d'un membre : à une réunion, ou hors réunion (reunion_id vide). Contraintes CHECK en base :
 /// montant >= 0, mode IN ('especes', 'virement', 'autre')
 model Cotisation {
   id           Int          @id @default(autoincrement())
-  reunion_id   Int
+  // Réunion où l'argent a été versé ; vide = versement hors réunion (virement…), compté seulement dans le solde du membre
+  reunion_id   Int?
   membre_id    Int
   montant      Decimal      @db.Decimal(10, 2)
   mode         String       @default("especes")
   paye_le      DateTime     @default(now()) @db.Timestamptz(6)
   encaisse_par Int?
-  reunion      Reunion      @relation(fields: [reunion_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  commentaire  String? // ex. « virement Wave », « remis au président »
+  reunion      Reunion?     @relation(fields: [reunion_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   membre       Membre       @relation(fields: [membre_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   encaisseur   Utilisateur? @relation(fields: [encaisse_par], references: [id], onUpdate: NoAction)
 

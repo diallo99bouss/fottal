@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorBox } from "@/components/caisse/shared";
+import { VersementsHorsReunion } from "@/components/caisse/versements-hors-reunion";
 import { detailVersement, VersementButton } from "@/components/caisse/versement";
 import { MembreForm } from "@/components/caisse/membre-form";
 import { PageHeader } from "@/components/layout/page-header";
@@ -203,6 +204,8 @@ export function FicheMembreView() {
               <Pagination {...pg} />
             </CardContent>
           </Card>
+
+          <VersementsHorsReunion membre={m} onChange={reload} />
 
           <MembreForm open={editOpen} onClose={() => setEditOpen(false)} onSaved={reload} membre={m} />
           <ConfirmModal
