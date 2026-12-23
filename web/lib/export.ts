@@ -7,6 +7,7 @@ import type { UserOptions } from "jspdf-autotable";
 import { eur } from "./format";
 
 const VERT: [number, number, number] = [26, 127, 82]; // #1A7F52, vert FOTTAL
+const VERT_PALE: [number, number, number] = [236, 248, 241]; // lignes de total
 const GRIS: [number, number, number] = [107, 114, 128];
 
 // Les polices standard du PDF ne connaissent pas certains caractères produits par le
@@ -108,7 +109,7 @@ export async function nouveauPdf({
         theme: "striped",
         styles: { font: "helvetica", fontSize: 9, cellPadding: 2, textColor: [17, 24, 39] },
         headStyles: { fillColor: VERT, textColor: [255, 255, 255], fontStyle: "bold" },
-        footStyles: { fillColor: [236, 248, 241], textColor: [17, 24, 39], fontStyle: "bold" },
+        footStyles: { fillColor: VERT_PALE, textColor: [17, 24, 39], fontStyle: "bold" },
         alternateRowStyles: { fillColor: [249, 250, 251] },
         ...options,
       });

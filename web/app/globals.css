@@ -4,16 +4,21 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  /* Couleur principale : vert FOTTAL (logo). Plus claire en mode sombre (voir --primary) */
+  /* Palette FOTTAL : vert #1A7F52 (principale, celui du logo), blanc cassé #F7F6F5 (fond), citron #C8F366 (accent).
+     Plus claire en mode sombre (voir --primary) */
   --color-primary: var(--primary);
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: var(--primary-foreground);
   --color-primary-50: #ecf8f1;
   --color-primary-100: #d0eedd;
   --color-primary-200: #a3dcbd;
   --color-primary-500: #1a7f52;
-  --color-primary-600: #156a44;
+  --color-primary-600: var(--primary-hover);
   --color-primary-700: #115636;
   --color-primary-900: #0a3321;
+
+  /* Accent « vif » (citron) et texte à poser dessus */
+  --color-vif: var(--vif);
+  --color-vif-foreground: var(--vif-foreground);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -66,18 +71,22 @@
 }
 
 :root {
-  --background: #f9fafb;
-  --foreground: #111827;
-  --muted: #f3f4f6;
-  --muted-foreground: #6b7280;
+  --background: #f7f6f5;
+  --foreground: #10231c;
+  --muted: #efeeeb;
+  --muted-foreground: #66706b;
   --card: #ffffff;
-  --card-foreground: #111827;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
+  --card-foreground: #10231c;
+  --border: #e4e2dd;
+  --input: #dedcd6;
   --primary: #1a7f52;
+  --primary-foreground: #ffffff;
+  --primary-hover: #156a44;
+  --vif: #c8f366;
+  --vif-foreground: #115636;
   --ring: #1a7f52;
-  --accent: #f3f4f6;
-  --accent-foreground: #111827;
+  --accent: #efeeeb;
+  --accent-foreground: #10231c;
   --destructive: #ef4444;
   --success: #10b981;
   --brand: #c2410c;
@@ -95,9 +104,9 @@
   --chart-muted: #94a3b8;
 
   --sidebar: #ffffff;
-  --sidebar-foreground: #374151;
-  --sidebar-accent: #f3f4f6;
-  --sidebar-border: #e5e7eb;
+  --sidebar-foreground: #33423b;
+  --sidebar-accent: #efeeeb;
+  --sidebar-border: #e4e2dd;
 }
 
 .dark {
@@ -110,6 +119,10 @@
   --border: #334155;
   --input: #334155;
   --primary: #23935f;
+  --primary-foreground: #ffffff;
+  --primary-hover: #1f8355;
+  --vif: #c8f366;
+  --vif-foreground: #115636;
   --ring: #4cc38a;
   --accent: #1e293b;
   --accent-foreground: #f1f5f9;

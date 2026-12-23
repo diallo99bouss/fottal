@@ -39,9 +39,9 @@ function NavLink({ item, collapsed, onNavigate, toutes }: NavLinkProps) {
   const active = hasChildren ? childActive : isRouteActive(pathname, item.href, toutes);
 
   const itemClass = cn(
-    "flex w-full items-center gap-3 rounded-md px-3 py-[7px] text-left text-[13px] font-medium transition-colors duration-150",
+    "flex w-full items-center gap-3 rounded-md px-3 py-[7px] text-left text-[13px] font-medium transition-colors duration-150 focus-visible:outline-offset-[-2px]",
     active
-      ? "bg-primary/8 text-primary"
+      ? "bg-primary/10 text-primary font-semibold"
       : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-foreground",
     collapsed && "justify-center px-2",
   );
